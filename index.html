@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>高爾夫基礎入門｜新手教學簡報（LLM Wiki 驅動）</title>
+  <style>
+    :root {
+      --bg-dark: #0f241b;
+      --bg-card: #163327;
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.14);
+      --text-main: #f3f7f5;
+      --text-muted: #b7cbc1;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: radial-gradient(circle at top right, #1d4635, var(--bg-dark) 65%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* 頂部導覽與進度條 */
+    header {
+      padding: 14px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: rgba(10, 24, 18, 0.75);
+      backdrop-filter: blur(8px);
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pill {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-pill:hover,
+    .nav-pill.active {
+      background: var(--accent);
+      color: #072015;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 14.28%;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+
+    /* 簡報主舞台 */
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 20px;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 980px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 42px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      animation: fadeIn 0.28s ease;
+    }
+
+    .slide.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tag {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      line-height: 1.25;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      font-size: 1.65rem;
+      line-height: 1.3;
+      margin-bottom: 18px;
+      color: #ffffff;
+    }
+
+    p.lead {
+      font-size: 1.05rem;
+      line-height: 1.7;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 10px;
+    }
+
+    .card {
+      background: rgba(15, 36, 27, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+
+    .card h3 {
+      font-size: 1.05rem;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .card p, .card li {
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: var(--text-main);
+    }
+
+    ul.clean-list {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.98rem;
+      line-height: 1.65;
+    }
+
+    .callout {
+      margin-top: 18px;
+      padding: 14px 18px;
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 0 10px 10px 0;
+      font-size: 0.94rem;
+      line-height: 1.6;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      text-align: left;
+    }
+
+    th {
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--accent);
+    }
+
+    .wiki-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .wiki-link:hover {
+      text-decoration: underline;
+    }
+
+    /* 底部控制列 */
+    footer {
+      padding: 14px 28px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(10, 24, 18, 0.75);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    button.ctrl-btn {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    button.ctrl-btn.primary {
+      background: var(--accent);
+      color: #072015;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    button.ctrl-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    button.ctrl-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .slide-counter {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 640px) {
+      .slide { padding: 24px 20px; }
+      h1 { font-size: 1.7rem; }
+      h2 { font-size: 1.35rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">⛳ 高爾夫基礎入門教學簡報</div>
+    <nav class="nav-pills" id="navPills"></nav>
+  </header>
+  <div class="progress-track">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <main>
+    <!-- Slide 1: 封面與學習地圖 -->
+    <section class="slide active">
+      <span class="tag">00_index · 零基礎入門導覽</span>
+      <h1>高爾夫基礎入門：從零認識球具、揮桿與場上規則</h1>
+      <p class="lead">
+        本簡報完全依據 <strong>ChesterGolfWIKI</strong> 知識庫（整合 5 份原始入門資料）建構，協助完全沒有高爾夫經驗的新手，用清楚的步驟理解基本裝備、動作順序、計分方式與場上禮儀。
+      </p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>動作與器材篇</h3>
+          <ul class="clean-list">
+            <li><strong>01 球具分類：</strong>木桿、鐵桿、挖起桿、推桿與新手選桿</li>
+            <li><strong>02 握桿與站姿：</strong>三種握桿法與站姿準備（Address）四要素</li>
+            <li><strong>03 全揮桿力學：</strong>上桿、下桿、擊球瞬間與收桿重心轉移</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>規則與實戰篇</h3>
+          <ul class="clean-list">
+            <li><strong>04 規則與計分：</strong>標準桿（Par）、Birdie／Bogey 與罰桿概念</li>
+            <li><strong>05 練習與禮儀：</strong>練習場到下場的步驟、安全與場地維護</li>
+            <li><strong>知識來源：</strong><a class="wiki-link" href="https://github.com/Chester7390/ChesterGolfWIKI" target="_blank" rel="noopener">ChesterGolfWIKI（GitHub）</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 2: 球具分類與新手選桿 -->
+    <section class="slide">
+      <span class="tag">01_equipment_basics · 球具與裝備</span>
+      <h2>四大類核心球桿分工與新手選桿原則</h2>
+      <p class="lead">不同球桿的桿身長度與桿面角度不同，決定了飛行距離與控制方式；新手初期不需要一次買齊全套。</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>木桿（Woods）</h3>
+          <p><strong>開球木桿（Driver）</strong>桿頭最大、桿身最長，用於開球台求遠距；<strong>球道木桿（Fairway Wood）</strong>適合球道或長草遠攻，兼顧距離與容錯率。</p>
+        </div>
+        <div class="card">
+          <h3>鐵桿（Irons）</h3>
+          <p>分中長鐵（如 5、6 號）與短鐵（如 7、8、9 號），重精準度與距離控制；號數越大桿身越短、彈道越高。</p>
+        </div>
+        <div class="card">
+          <h3>挖起桿（Wedges）</h3>
+          <p>含劈起桿（PW）與沙坑桿（SW），專攻果嶺旁切球（Chipping）與沙坑救球。</p>
+        </div>
+        <div class="card">
+          <h3>推桿（Putter）</h3>
+          <p>桿面幾乎垂直地面，在果嶺上將球滾動進洞，重點在於方向與力道控制。</p>
+        </div>
+      </div>
+      <div class="callout">
+        <strong>新手建議：</strong>先在練習場租桿或用基礎套桿（如 7 號鐵、開球木桿、挖起桿、推桿）建立手感；手套戴在握桿上方手（右手打球戴左手），並穿穩固合腳的球鞋或運動鞋。
+      </div>
+    </section>
+
+    <!-- Slide 3: 握桿與站姿準備 -->
+    <section class="slide">
+      <span class="tag">02_grip_and_stance · 預備姿勢</span>
+      <h2>握桿方式與站姿準備（Address）</h2>
+      <p class="lead">擊球前的設定決定桿面開合與起球基礎，穩定的站姿能讓後續轉體更順暢。</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>三種常見握桿法</h3>
+          <ul class="clean-list">
+            <li><strong>重疊式（Overlapping）：</strong>下方手小指疊在上方手食指與中指間，最普及、利於雙手協同。</li>
+            <li><strong>互鎖式（Interlocking）：</strong>下方手小指與上方手食指互扣，適合手較小或需緊密連結者。</li>
+            <li><strong>十指握桿（Ten-finger）：</strong>十指皆握在握把上，類似握球棒，適合新手快速建立控制感。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>站姿準備（Address）四要素</h3>
+          <ul class="clean-list">
+            <li><strong>雙腳寬度：</strong>約與肩同寬，隨桿長微調（長桿略寬、短桿略窄）。</li>
+            <li><strong>身體角度：</strong>膝微彎、臀後推、上身自然前傾且背部平直。</li>
+            <li><strong>手臂位置：</strong>雙臂自然垂掛於肩下，避免僵硬或過度貼身。</li>
+            <li><strong>球位擺放：</strong>短桿偏中、中長鐵微偏左腳側（右手打球）、開球木桿對齊左腳跟內側。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 4: 全揮桿四大階段 -->
+    <section class="slide">
+      <span class="tag">03_swing_mechanics · 全揮桿力學</span>
+      <h2>全揮桿四大階段與重心轉移</h2>
+      <p class="lead">全揮桿靠的是身體核心與重心帶動球桿的動力鏈，而不是單靠手臂或手腕硬甩。</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>1. 上桿（Backswing）</h3>
+          <p>由肩與髖同步向右轉動（右手球員）帶動球桿上抬，維持軸心穩定，避免手腕硬甩或過度左右橫移。</p>
+        </div>
+        <div class="card">
+          <h3>2. 下桿（Downswing）</h3>
+          <p>由下半身（髖部向目標側轉動）率先啟動，依序帶動軀幹、手臂與球桿向下揮動。</p>
+        </div>
+        <div class="card">
+          <h3>3. 擊球瞬間（Impact）</h3>
+          <p>桿面方正對準目標，維持手腕適當角度將力量傳給球，眼睛注視球位不提前抬頭。</p>
+        </div>
+        <div class="card">
+          <h3>4. 收桿（Follow-through）</h3>
+          <p>雙臂順勢延伸並完成轉體，胸口與皮帶扣朝向目標，重心移至前腳、後腳跟自然提起並站穩。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5: 標準桿、計分與常見規則 -->
+    <section class="slide">
+      <span class="tag">04_rules_and_scoring · 計分與規則</span>
+      <h2>標準桿（Par）、計分術語與常見罰桿</h2>
+      <p class="lead">高爾夫以「完成一洞的總桿數」計分，<strong>桿數越少代表表現越好</strong>。</p>
+      <table>
+        <thead>
+          <tr>
+            <th>計分術語</th>
+            <th>與標準桿（Par）的差距</th>
+            <th>新手白話舉例（以 Par 4 為例）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Birdie（小鳥）</strong></td>
+            <td>低於標準桿 1 桿（-1）</td>
+            <td>該洞打 3 桿完成</td>
+          </tr>
+          <tr>
+            <td><strong>Par（標準桿）</strong></td>
+            <td>平標準桿（E / 0）</td>
+            <td>該洞打 4 桿完成</td>
+          </tr>
+          <tr>
+            <td><strong>Bogey（柏忌）</strong></td>
+            <td>高於標準桿 1 桿（+1）</td>
+            <td>該洞打 5 桿完成</td>
+          </tr>
+          <tr>
+            <td><strong>Double Bogey（雙柏忌）</strong></td>
+            <td>高於標準桿 2 桿（+2）</td>
+            <td>該洞打 6 桿完成</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="callout">
+        <strong>常見規則提醒：</strong>球飛出白色界樁為<strong>出界（OB）</strong>，找不到球則為<strong>遺失球</strong>，皆需依規則加罰桿；若懷疑可能出界或遺失，可先宣告並加打<strong>暫定球（Provisional Ball）</strong>以維持打球節奏。
+      </div>
+    </section>
+
+    <!-- Slide 6: 練習場路徑與球場禮儀 -->
+    <section class="slide">
+      <span class="tag">05_etiquette_and_practice · 練習與禮儀</span>
+      <h2>新手練習路線與四大場上禮儀</h2>
+      <p class="lead">先在練習場打好基礎與安全意識，再逐步踏上球場，能讓自己與同組、前後組球友都更安心。</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>新手三階段練習路線</h3>
+          <ul class="clean-list">
+            <li><strong>基礎期：</strong>先用 7 號鐵等中短鐵練站姿與揮桿節奏，重穩定而非拼遠距。</li>
+            <li><strong>短桿與推桿：</strong>加入切球與推桿距離感訓練。</li>
+            <li><strong>下場過渡：</strong>熟悉規則與安全後，可先從 9 洞或短洞體驗下場。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>四大核心禮儀與安全</h3>
+          <ul class="clean-list">
+            <li><strong>保持安靜與安全站位：</strong>他人擊球時不走動、不出聲，不站揮桿路徑或正後方。</li>
+            <li><strong>確認前方安全：</strong>擊球前確認前方組別已超出球桿射程。</li>
+            <li><strong>維護場地：</strong>補平打起的草皮、耙平沙坑、果嶺不踩推桿線並修球痕。</li>
+            <li><strong>控制節奏：</strong>提前準備下一桿，不拖慢後方組別。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 7: 總結與知識庫對應 -->
+    <section class="slide">
+      <span class="tag">Summary · 學習回顧與來源</span>
+      <h2>新手入門重點回顧</h2>
+      <p class="lead">把高爾夫拆成「器材 ➔ 站姿 ➔ 揮桿 ➔ 計分 ➔ 禮儀」五塊，新手就能一步步建立穩固基礎。</p>
+      <ul class="clean-list">
+        <li><strong>裝備精簡起步：</strong>先用基礎球桿熟悉手感，再逐步擴充完整球具。</li>
+        <li><strong>站姿與揮桿連貫：</strong>握桿、站姿設定好後，用身體轉動與重心轉移完成揮桿，而非硬甩手臂。</li>
+        <li><strong>規則與禮儀並重：</strong>了解 Par 與常見計分術語，並遵守安全距離、場地維護與打球節奏。</li>
+      </ul>
+      <div class="callout">
+        <strong>Wiki 知識庫連結：</strong>完整 Markdown 筆記與交叉連結請見 <a class="wiki-link" href="https://github.com/Chester7390/ChesterGolfWIKI" target="_blank" rel="noopener">https://github.com/Chester7390/ChesterGolfWIKI</a>。
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="slide-counter" id="slideCounter">第 1 / 7 頁</div>
+    <div class="btn-group">
+      <button class="ctrl-btn" id="prevBtn" onclick="changeSlide(-1)">← 上一頁</button>
+      <button class="ctrl-btn primary" id="nextBtn" onclick="changeSlide(1)">下一頁 →</button>
+    </div>
+  </footer>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const navPills = document.getElementById('navPills');
+    const progressBar = document.getElementById('progressBar');
+    const slideCounter = document.getElementById('slideCounter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    const titles = ['導覽', '球具', '握桿站姿', '揮桿力學', '計分規則', '練習禮儀', '總結'];
+    let current = 0;
+
+    titles.forEach((label, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'nav-pill' + (idx === 0 ? ' active' : '');
+      btn.textContent = `${idx + 1}. ${label}`;
+      btn.onclick = () => goToSlide(idx);
+      navPills.appendChild(btn);
+    });
+
+    function goToSlide(index) {
+      current = Math.max(0, Math.min(slides.length - 1, index));
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      Array.from(navPills.children).forEach((b, i) => b.classList.toggle('active', i === current));
+      slideCounter.textContent = `第 ${current + 1} / ${slides.length} 頁`;
+      progressBar.style.width = `${((current + 1) / slides.length) * 100}%`;
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === slides.length - 1;
+    }
+
+    function changeSlide(delta) {
+      goToSlide(current + delta);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') changeSlide(1);
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') changeSlide(-1);
+    });
+
+    goToSlide(0);
+  </script>
+</body>
+</html>
